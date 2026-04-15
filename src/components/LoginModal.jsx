@@ -3,9 +3,8 @@ import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserContext from "../Context/UserContext";
 import { ForgotPassword } from "../ForgotPassword";
-import { getProjectPath } from "../utils/constants";
 
-const LoginModal = ({ isOpen, onClose, projectName, onBookDemo }) => {
+const LoginModal = ({ isOpen, onClose, projectName, projectPath, onBookDemo }) => {
   const navigate = useNavigate();
   const [formState, setFormState] = useState({
     currentStage: "login",
@@ -17,11 +16,12 @@ const LoginModal = ({ isOpen, onClose, projectName, onBookDemo }) => {
   });
   const [errorMessage, setErrorMessage] = useState("");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const resolvedProjectPath = projectPath || window.location.pathname + window.location.search;
 
-  const loginWithCloudThat = async () => {
+  const loginWithOutlook = async () => {
     try {
-      // Stay on current project details page and set auto-launch flag
-      sessionStorage.setItem("postLoginRedirect", window.location.pathname + window.location.search);
+      // Return to the selected project app after successful federated sign-in.
+      sessionStorage.setItem("postLoginRedirect", resolvedProjectPath);
       sessionStorage.setItem("autoLaunchProject", "true");
 
       onClose();
@@ -89,9 +89,9 @@ const LoginModal = ({ isOpen, onClose, projectName, onBookDemo }) => {
           <>
             <button
               className="w-full py-3 px-4 bg-primary text-white mb-3 hover:scale-105 transition duration-300 rounded-md"
-              onClick={loginWithCloudThat}
+              onClick={loginWithOutlook}
             >
-              Login with CloudThat
+              Login with Outlook
             </button>
 
             <button

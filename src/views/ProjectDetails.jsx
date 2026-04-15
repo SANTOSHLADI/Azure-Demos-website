@@ -2,10 +2,12 @@
 // Reads project data from the static PROJECTS array in Dashboard.jsx.
 // No AWS API calls. YouTube video shown on left, details on right.
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import UserContext from "../Context/UserContext";
 import Lucide from "../base-components/lucide";
 import BookDemoModal from "../components/BookDemoModal";
+import LoginModal from "../components/LoginModal";
 import { FIXED_INDUSTRIES, PROJECTS } from "./Dashboard";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -28,10 +30,12 @@ export const ProjectDetails = () => {
   const { projectName } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { userDetails } = useContext(UserContext);
 
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showBookDemoModal, setShowBookDemoModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -83,8 +87,30 @@ export const ProjectDetails = () => {
     );
   }
 
-  const videoId = getYouTubeVideoId(project.youtubeUrl || "");
+  const videoUrl = project.youtubeUrl || project.youtube_link || "";
+  const videoId = getYouTubeVideoId(videoUrl);
   const images = project.images || [];
+  const techStack = useMemo(() => {
+    if (Array.isArray(project.techStack)) return project.techStack;
+    if (Array.isArray(project.tech_stack)) return project.tech_stack;
+    if (typeof project.tech_stack === "string") {
+      return project.tech_stack
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+    return [];
+  }, [project]);
+  const projectPath = project.path || "/";
+
+  const handleTryForFree = () => {
+    if (userDetails) {
+      navigate(projectPath);
+      return;
+    }
+
+    setShowLoginModal(true);
+  };
 
   return (
     <>
@@ -108,9 +134,9 @@ export const ProjectDetails = () => {
               </p>
 
               {/* Tech stack tags */}
-              {(project.techStack || []).length > 0 && (
+              {techStack.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {project.techStack.map((tag, i) => (
+                  {techStack.map((tag, i) => (
                     <span
                       key={i}
                       className="inline-block bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full"
@@ -272,9 +298,7 @@ export const ProjectDetails = () => {
                   </button>
 
                   <button
-                    onClick={() =>
-                      project.path && navigate(project.path)
-                    }
+                    onClick={handleTryForFree}
                     className="w-full lg:flex-1 bg-[#1e3a8a] text-white px-3 py-2 rounded-lg hover:bg-blue-900 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 shadow-md transition-all duration-300 font-semibold text-sm whitespace-nowrap"
                   >
                     Try it for Free
@@ -297,6 +321,16 @@ export const ProjectDetails = () => {
         isOpen={showBookDemoModal}
         onClose={() => setShowBookDemoModal(false)}
         project={project}
+      />
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        projectName={project.title}
+        projectPath={projectPath}
+        onBookDemo={() => {
+          setShowLoginModal(false);
+          setShowBookDemoModal(true);
+        }}
       />
     </>
   );

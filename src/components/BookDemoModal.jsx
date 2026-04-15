@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
+import { bookDemo } from "../AdminPanel/Api";
 import { Modal, ModalBody, ModalHeader } from "../base-components";
 
 const BookDemoModal = ({ isOpen, onClose, project }) => {
@@ -36,7 +37,7 @@ const BookDemoModal = ({ isOpen, onClose, project }) => {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length > 0 ? newErrors : null;
-  }, [formData]);
+  }, [formData, phoneNumber]);
 
   useEffect(() => {
     if (!isOpen) resetForm();
